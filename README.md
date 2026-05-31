@@ -1,5 +1,7 @@
 # Black-Scholes Pricer
 
+[English](README.md) | [繁體中文](README.zh-TW.md)
+
 Black-Scholes Pricer is an interactive financial engineering risk analysis tool
 built with Python and Streamlit.
 
