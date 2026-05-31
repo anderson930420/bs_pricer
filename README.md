@@ -1,65 +1,224 @@
 # Black-Scholes Pricer
 
-A modular Black-Scholes single-option risk analysis app built with Python and Streamlit.
+Black-Scholes Pricer is an interactive financial engineering risk analysis tool
+built with Python and Streamlit.
 
-The project combines validated European call/put pricing, single-option Black-Scholes implied volatility solving, analytic Greeks, selected-option scenario analysis, first-order Greek price bridge decomposition, payoff/value curves, option value surfaces, and FIFO trade-based PnL tooling in a `src/`-layout codebase.
+It implements European call / put pricing, implied volatility solving, analytic
+Greeks, scenario analysis, first-order Greek bridge decomposition, payoff / value
+curves, option value surfaces, and FIFO trade-based PnL tooling in a tested
+`src/`-layout Python package.
 
-## Overview
+The goal is not to build a trading system. The goal is to show how a financial
+model can be implemented as a reusable, validated, and interactive risk tool.
 
-This repository exposes the option model through:
+---
 
-- a Streamlit app for interactive price, implied volatility, Greeks, scenario, curve, surface, and FIFO PnL workflows
-- a reusable Python package under `src/bs_pricer`
-- a lightweight CLI entrypoint
-- automated tests for pricing, validation, Greeks, scenarios, surfaces, persistence, portfolio PnL, CLI behavior, and UI import smoke coverage
+## Portfolio Snapshot
 
-The app is designed for quick single-option risk intuition:
+| Area                  | What This Project Demonstrates                                               |
+| --------------------- | ---------------------------------------------------------------------------- |
+| Financial engineering | Black-Scholes pricing, implied volatility, Greeks, payoff / value analysis   |
+| Risk analysis         | Scenario repricing, Greek bridge decomposition, value surfaces, PnL heatmaps |
+| Software engineering  | `src/` package layout, CLI entrypoint, validation layer, tests               |
+| Product thinking      | Streamlit interface for fast single-option risk intuition                    |
+| Data / persistence    | SQLite-backed run history and FIFO trade-based PnL workflows                 |
+| Presentation          | Live demo app suitable for portfolio and interview discussion                |
 
-- inspect call and put prices
-- solve a single call or put implied volatility from a market option price
-- inspect Black-Scholes Greeks with market conventions
-- analyze a selected long call or long put under preset scenarios
-- decompose scenario repricing into delta, vega, theta, rho, first-order approximation, and residual
-- compare payoff at expiration with current theoretical value across a spot-price curve
-- explore option value and PnL heatmaps across spot price and volatility
-- evaluate FIFO realized and unrealized PnL from user-provided JSON trades
+---
+
+## What Problem This Solves
+
+Many option-pricing side projects stop at a single Black-Scholes formula.
+
+This project extends the model into a practical risk analysis workflow:
+
+1. Validate option inputs before pricing.
+2. Price European calls and puts.
+3. Solve implied volatility from market option prices.
+4. Compute analytic Greeks with explicit market conventions.
+5. Run selected-option scenario analysis.
+6. Decompose scenario repricing into first-order Greek effects and residual.
+7. Visualize payoff, theoretical value, and value surfaces.
+8. Inspect long / short PnL and FIFO trade-based realized / unrealized PnL.
+
+The project demonstrates the ability to turn a quantitative finance formula into
+a maintainable software tool with reusable domain logic, UI workflows, CLI access,
+persistence, and automated tests.
+
+---
 
 ## Live Demo
 
 [Open the Streamlit app](https://anderson930420-bs-pricer.streamlit.app/)
 
-## Features
+The live demo supports:
 
-- Black-Scholes European call and put pricing
-- single-option implied volatility solver for European calls and puts under the current no-dividend Black-Scholes model
-- validated pricing inputs before downstream computation
-- Black-Scholes Greeks as first-class outputs:
-  - delta
-  - gamma
-  - vega
-  - market-convention theta
-  - rho
-- UI conversions for risk units:
-  - daily theta is displayed as `theta / 365`
-  - vega is displayed per volatility point as `vega * 0.01`
-  - rho is displayed per rate point as `rho * 0.01`
-- selected-option scenario analysis for long call or long put
-- selected-option payoff and value curves
-- scenario presets for spot, volatility, time, and rate shifts
-- first-order Greek price bridge decomposition:
-  - delta effect
-  - vega effect
-  - theta effect
-  - rho effect
-  - first-order approximation
-  - residual repricing effect
-- option value surfaces over spot price and volatility
-- Price / PnL heatmap toggle
-- PnL heatmaps derived directly from the option value surface
-- long / short position handling in PnL mode
-- FIFO trade-based PnL panel from JSON input
-- `src/` package layout for separation of scalar math, pricing, validation, implied volatility, Greeks, scenarios, surfaces, UI, portfolio, and persistence logic
-- root-level Streamlit deployment entrypoint via `streamlit_app.py`
+* Black-Scholes call and put pricing
+* single-option implied volatility solving
+* call / put Greeks
+* selected-option scenario analysis
+* Greek bridge decomposition
+* payoff and theoretical value curves
+* spot / volatility value surfaces
+* PnL heatmaps
+* FIFO trade-based PnL inspection
+
+---
+
+## System Overview
+
+```text
+Option Inputs
+  → Input Validation
+  → Black-Scholes Pricing Core
+  → Greeks / Implied Volatility / Scenario Engine
+  → Curves / Surfaces / PnL Workflows
+  → Streamlit App + CLI
+  → Optional SQLite Persistence
+```
+
+The project separates scalar model math from application workflows. Pricing,
+Greeks, implied volatility, scenarios, surfaces, portfolio PnL, CLI behavior, and
+UI rendering live in separate modules so the model can be tested independently
+from the interface.
+
+---
+
+## Architecture Diagram
+
+```mermaid
+flowchart TD
+    A[Option Inputs] --> B[Validation Layer]
+
+    B --> C[Black-Scholes Pricing Core]
+    C --> D[Call / Put Prices]
+    C --> E[Analytic Greeks]
+    C --> F[Implied Volatility Solver]
+
+    E --> G[Scenario Analysis]
+    G --> H[Greek Bridge Decomposition]
+
+    C --> I[Payoff / Value Curves]
+    C --> J[Spot / Volatility Surfaces]
+    J --> K[Price / PnL Heatmaps]
+
+    B --> L[FIFO Trade PnL Workflow]
+    L --> M[Realized / Unrealized PnL]
+
+    D --> N[Streamlit App]
+    E --> N
+    F --> N
+    H --> N
+    I --> N
+    K --> N
+    M --> N
+
+    D --> O[CLI]
+    O --> P[SQLite Persistence]
+```
+
+---
+
+## Current Capabilities
+
+* European Black-Scholes call and put pricing
+* single-option implied volatility solver
+* no-arbitrage price-bound validation for implied volatility
+* analytic Greeks:
+
+  * delta
+  * gamma
+  * vega
+  * market-convention theta
+  * rho
+* UI risk-unit conversions:
+
+  * daily theta = `theta / 365`
+  * vega per volatility point = `vega * 0.01`
+  * rho per rate point = `rho * 0.01`
+* selected-option scenario analysis for long call / long put
+* scenario presets for spot, volatility, time, and rate shifts
+* first-order Greek bridge decomposition
+* residual repricing effect calculation
+* payoff and theoretical value curves
+* option value surfaces over spot and volatility
+* Price / PnL heatmap toggle
+* long / short position handling in PnL mode
+* FIFO trade-based realized and unrealized PnL panel
+* lightweight CLI for pricing and run history
+* SQLite persistence for pricing runs
+* Streamlit deployment entrypoint via `streamlit_app.py`
+
+---
+
+## Evidence of Engineering Quality
+
+Recommended validation command:
+
+```bash
+python3 -m pytest
+```
+
+The test suite covers:
+
+* scalar Black-Scholes helpers
+* pricing behavior
+* input validation policy
+* implied volatility solving
+* Greek conventions and checked API behavior
+* scenario transformations
+* Greek bridge decomposition
+* value surface generation
+* FIFO portfolio logic
+* SQLite repository behavior
+* pricing service flows
+* CLI smoke tests
+* Streamlit app import smoke coverage
+
+---
+
+## Boundaries
+
+This project intentionally does **not** claim to be:
+
+* a live trading system
+* an options trading bot
+* a broker integration layer
+* a full volatility surface calibration engine
+* a multi-asset portfolio risk platform
+* a replacement for professional derivatives risk systems
+
+The current model is a no-dividend European Black-Scholes implementation. It is
+best understood as a compact financial engineering and software design portfolio
+project, not as production trading infrastructure.
+
+---
+
+## Portfolio Context
+
+Black-Scholes Pricer is the financial engineering model implementation project
+in my portfolio.
+
+```text
+bs_pricer
+  → demonstrates option pricing, Greeks, scenario analysis, and risk-tool UI design
+
+AlphaForge
+  → demonstrates ML-oriented quantitative research validation and artifact reporting
+
+SignalForge
+  → demonstrates standardized signal-generation artifacts for AlphaForge
+
+agent-taskflow
+  → demonstrates human-gated automation, validation, and proof-of-work workflows
+```
+
+Together, these projects show a broader direction:
+
+> building reproducible quantitative and financial engineering tools with clear
+> model boundaries, testable workflows, and reviewable outputs.
+
+---
 
 ## App Usage
 
@@ -328,17 +487,6 @@ The test suite covers:
 - pricing service flows
 - CLI smoke tests
 - Streamlit app import smoke test
-
-## Why This Project
-
-This project is a compact way to show a few engineering habits in one place:
-
-- separating scalar math and domain logic from UI concerns
-- validating inputs at the application boundary
-- documenting risk unit conventions explicitly
-- reusing the same value surface for multiple visual workflows
-- keeping the code organized under a maintainable `src/` layout
-- pairing quantitative logic with a practical interface
 
 ## Roadmap
 
